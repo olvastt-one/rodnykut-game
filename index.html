@@ -1,36 +1,233 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Родны кут</title><script src="https://telegram.org"></script><style>
-body{margin:0;font-family:sans-serif;background:#f4f7f5;color:#1e293b;text-align:center}.hd{background:#1b6b3a;color:#fff;padding:14px;border-radius:0 0 16px 16px}.box{max-width:440px;margin:12px auto;padding:14px;background:#fff;border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.08)}select,button{width:100%;padding:12px;margin-top:8px;border-radius:10px;font-size:14px}button{background:#1b6b3a;color:#fff;border:none;font-weight:700;cursor:pointer}.gbtn{background:#fff;color:#1b6b3a;border:2px solid #cbd5e1;text-align:left;display:flex;align-items:center;gap:10px}.pbtn{background:#f8fafc;color:#1e293b;border:2px solid #cbd5e1;text-align:left;font-weight:600}.sbtn{background:#fff;color:#475569;border:1px solid #cbd5e1}canvas{width:100%;height:300px;background:#e0f2fe;border-radius:12px;touch-action:none;display:block;margin-top:8px}.hide{display:none}.cp{background:#fffbeb;border:2px dashed #d97706;padding:14px;border-radius:12px;margin:10px 0}.code{font-size:24px;font-weight:800;color:#1b6b3a}.sw{position:relative;width:270px;height:145px;margin:10px auto;border-radius:12px;overflow:hidden;border:2px dashed #f59e0b}.sp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#fffbeb;font-weight:700;color:#b45309;padding:10px}#scv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;background:transparent!important}
-</style></head><body><div class="hd"><b>🌿 РОДНЫ КУТ • ВКУС ГРОДНЕНЩИНЫ</b></div><div class="box" id="m"><p style="margin:0;font-size:13px;color:#475569">📍 Ваш район / филиал:</p><select id="br"><option>Гродненский городской</option><option>Берестовицкий</option><option>Волковысский</option><option>Вороновский</option><option>Дятловский</option><option>Зельвенский</option><option>Ивьевский</option><option>Кореличский</option><option>Лидский</option><option>Мостовский</option><option>Новогрудский</option><option>Островецкий</option><option>Ошмянский</option><option>Свислочский</option><option>Слонимский</option><option>Сморгонский</option><option>Щучинский</option></select><button class="gbtn" onclick="runArc()"><span style="font-size:28px">🚚</span><span><b>1. Загрузи автолавку (60 сек)</b><br><small style="color:#64748b;font-weight:400">Чем больше продуктов — тем выше скидка!</small></span></button><button class="gbtn" onclick="runQuiz()"><span style="font-size:28px">🧠</span><span><b>2. Гастро-квиз по Гродненщине</b><br><small style="color:#64748b;font-weight:400">4 вопроса о родном крае и кухне</small></span></button><button class="gbtn" onclick="runScr()"><span style="font-size:28px">🎫</span><span><b>3. Скретч-карта дня</b><br><small style="color:#64748b;font-weight:400">Сотрите слой пальцем и откройте бонус</small></span></button><p style="font-size:11px;color:#64748b;margin-top:10px">ℹ️ Играть ради рекорда можно без ограничений. Купон (на 1 выбранный бонус) выдаётся <b>1 раз в сутки</b> на 1 участника.</p></div><div class="box hide" id="g1"><div>Поймано: <b id="sc">0</b> (скидка: <b id="dp">0%</b>) | ⏱ <b id="tm">60</b>с</div><canvas id="cv" width="340" height="300"></canvas><p style="font-size:11px;color:#64748b">Ловите товары (+1), избегайте знаков ⛔ (-2).</p><button class="sbtn" onclick="menu()">⬅️ В меню игр</button></div><div class="box hide" id="g2"><div id="qp" style="font-size:12px;color:#64748b"></div><h3 id="qq" style="font-size:16px"></h3><div id="qo"></div><button class="sbtn" onclick="menu()">⬅️ В меню игр</button></div><div class="box hide" id="g3"><h3 style="font-size:16px;margin:0">Сотрите защитный слой 👇</h3><div class="sw"><div class="sp" id="spText" style="flex-direction:column;font-size:18px">🥐 🥐 🥐<br><span style="font-size:14px;color:#1b6b3a;margin-top:4px">ТРИ В РЯД! ВАМ ПОВЕЗЛО!</span></div><canvas id="scv" width="270" height="145"></canvas></div><button id="sbtn" class="hide" onclick="choosePrize(15,'Скретч-карта дня')">🎁 Выбрать свой бонус</button><button class="sbtn" onclick="menu()">⬅️ В меню игр</button></div><div class="box hide" id="ch"><h3>🎉 Отличный результат!</h3><p style="font-size:13px;color:#475569">Выберите <b>один</b> бонус:</p><div id="plist"></div></div><div class="box hide" id="w"><h3>🎟 Ваш персональный купон</h3><div class="cp"><div id="pz" style="font-weight:700"></div><div class="code" id="cd"></div><div id="dt" style="font-size:11px;color:#78350f;margin-top:6px"></div></div><button onclick="snd()">📩 Сохранить купон в Telegram-бот</button><button class="sbtn" onclick="menu()">🔄 Сыграть ещё раз</button></div>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Родны кут</title>
+<script src="https://telegram.org"></script>
+<style>
+  body{margin:0;font-family:sans-serif;background:#f4f7f5;color:#1e293b;text-align:center}
+  .hd{background:#1b6b3a;color:#fff;padding:14px;border-radius:0 0 16px 16px}
+  .box{max-width:440px;margin:12px auto;padding:14px;background:#fff;border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  select,button{width:100%;padding:12px;margin-top:8px;border-radius:10px;font-size:14px}
+  button{background:#1b6b3a;color:#fff;border:none;font-weight:700;cursor:pointer}
+  .gbtn{background:#fff;color:#1b6b3a;border:2px solid #cbd5e1;text-align:left;display:flex;align-items:center;gap:10px}
+  .pbtn{background:#f8fafc;color:#1e293b;border:2px solid #cbd5e1;text-align:left;font-weight:600}
+  .sbtn{background:#fff;color:#475569;border:1px solid #cbd5e1}
+  canvas{width:100%;height:300px;background:#e0f2fe;border-radius:12px;touch-action:none;display:block;margin-top:8px}
+  .hide{display:none}
+  .cp{background:#fffbeb;border:2px dashed #d97706;padding:14px;border-radius:12px;margin:10px 0}
+  .code{font-size:24px;font-weight:800;color:#1b6b3a}
+  .sw{position:relative;width:270px;height:145px;margin:10px auto;border-radius:12px;overflow:hidden;border:2px dashed #f59e0b}
+  .sp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fffbeb;font-weight:700;color:#b45309;padding:10px}
+  #scv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;background:transparent!important}
+</style>
+</head>
+<body>
+<div class="hd"><b>🌿 РОДНЫ КУТ • ВКУС ГРОДНЕНЩИНЫ</b></div>
+
+<div class="box" id="m">
+  <p style="margin:0;font-size:13px;color:#475569">📍 Ваш район / филиал:</p>
+  <select id="br">
+    <option>Гродненский городской</option><option>Берестовицкий</option>
+    <option>Волковысский</option><option>Вороновский</option>
+    <option>Дятловский</option><option>Зельвенский</option>
+    <option>Ивьевский</option><option>Кореличский</option>
+    <option>Лидский</option><option>Мостовский</option>
+    <option>Новогрудский</option><option>Островецкий</option>
+    <option>Ошмянский</option><option>Свислочский</option>
+    <option>Слонимский</option><option>Сморгонский</option>
+    <option>Щучинский</option>
+  </select>
+  <button type="button" class="gbtn" id="b1"><span style="font-size:28px">🚚</span><span><b>1. Загрузи автолавку (60 сек)</b><br><small style="color:#64748b;font-weight:400">Чем больше продуктов — тем выше скидка!</small></span></button>
+  <button type="button" class="gbtn" id="b2"><span style="font-size:28px">🧠</span><span><b>2. Гастро-квиз по Гродненщине</b><br><small style="color:#64748b;font-weight:400">4 вопроса о родном крае и кухне</small></span></button>
+  <button type="button" class="gbtn" id="b3"><span style="font-size:28px">🎫</span><span><b>3. Скретч-карта дня</b><br><small style="color:#64748b;font-weight:400">Сотрите слой пальцем и откройте бонус</small></span></button>
+  <p style="font-size:11px;color:#64748b;margin-top:10px">ℹ️ Играть ради рекорда можно без ограничений. Купон выдаётся <b>1 раз в сутки</b> на 1 участника.</p>
+</div>
+
+<div class="box hide" id="g1">
+  <div>Поймано: <b id="sc">0</b> (скидка: <b id="dp">0%</b>) | ⏱ <b id="tm">60</b>с</div>
+  <canvas id="cv" width="340" height="300"></canvas>
+  <p style="font-size:11px;color:#64748b">Ловите товары (+1), избегайте знаков ⛔ (-2).</p>
+  <button type="button" class="sbtn" id="m1">⬅️ В меню игр</button>
+</div>
+
+<div class="box hide" id="g2">
+  <div id="qp" style="font-size:12px;color:#64748b"></div>
+  <h3 id="qq" style="font-size:16px"></h3>
+  <div id="qo"></div>
+  <button type="button" class="sbtn" id="m2">⬅️ В меню игр</button>
+</div>
+
+<div class="box hide" id="g3">
+  <h3 style="font-size:16px;margin:0">Сотрите защитный слой 👇</h3>
+  <div class="sw">
+    <div class="sp" id="spText"></div>
+    <canvas id="scv" width="270" height="145"></canvas>
+  </div>
+  <button type="button" id="sbtn" class="hide">🎁 Забрать этот бонус</button>
+  <button type="button" class="sbtn" id="m3">⬅️ В меню игр</button>
+</div>
+
+<div class="box hide" id="ch">
+  <h3>🎉 Отличный результат!</h3>
+  <p style="font-size:13px;color:#475569">Выберите <b>один</b> бонус:</p>
+  <div id="plist"></div>
+</div>
+
+<div class="box hide" id="w">
+  <h3>🎟 Ваш персональный купон</h3>
+  <div class="cp">
+    <div id="pz" style="font-weight:700"></div>
+    <div class="code" id="cd"></div>
+    <div id="dt" style="font-size:11px;color:#78350f;margin-top:6px"></div>
+  </div>
+  <button type="button" id="bsnd">📩 Сохранить купон в Telegram-бот</button>
+  <button type="button" class="sbtn" id="m4">🔄 Сыграть ещё раз</button>
+</div>
 <script>
-const tg=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;if(tg){tg.ready();tg.expand();}let win=null,tInt=null,aId=null;const today=new Date().toLocaleDateString('ru-RU');
-function show(id){['m','g1','g2','g3','ch','w'].forEach(x=>document.getElementById(x).classList.add('hide'));document.getElementById(id).classList.remove('hide');}
-function menu(){clearInterval(tInt);cancelAnimationFrame(aId);show('m');}
-function calcDisc(sc){if(sc>=25)return{shop:5,bake:15};if(sc>=20)return{shop:3,bake:10};if(sc>=15)return{shop:2,bake:7};return{shop:1,bake:5};}
-function runArc(){show('g1');const c=document.getElementById('cv'),x=c.getContext('2d');let sc=0,tm=60,cx=140,it=[],fr=0;const gd=['🍞','🥐','🥛','🍯','🍎','🧀'];document.getElementById('sc').innerText=0;document.getElementById('dp').innerText='0%';document.getElementById('tm').innerText=60;function mv(e){const r=c.getBoundingClientRect();const px=e.touches?e.touches[0].clientX:e.clientX;cx=Math.max(0,Math.min(280,(px-r.left)*(c.width/r.width)-30));}c.ontouchmove=e=>{e.preventDefault();mv(e);};c.onmousemove=e=>{if(e.buttons)mv(e);};tInt=setInterval(()=>{tm--;document.getElementById('tm').innerText=tm;if(tm<=0){clearInterval(tInt);cancelAnimationFrame(aId);if(sc>=10)choosePrize(sc,'Автолавка ('+sc+' очк.)');else{alert('Поймано '+sc+' очк. (нужно 10). Попробуйте ещё раз!');menu();}}},1000);function lp(){fr++;x.clearRect(0,0,340,300);if(fr%24===0){const b=Math.random()<0.22;it.push({x:Math.random()*300,y:-20,s:2.6,e:b?'⛔':gd[Math.floor(Math.random()*gd.length)],b:b});}x.font='32px sans-serif';x.fillText('🚚',cx+8,290);x.font='24px sans-serif';for(let i=it.length-1;i>=0;i--){const o=it[i];o.y+=o.s;x.fillText(o.e,o.x,o.y);if(o.y>250&&o.y<295&&o.x>cx-15&&o.x<cx+55){sc=Math.max(0,sc+(o.b?-2:1));const d=calcDisc(sc);document.getElementById('sc').innerText=sc;document.getElementById('dp').innerText=sc>=10?(d.shop+'% / '+d.bake+'%'):'0%';it.splice(i,1);}else if(o.y>310)it.splice(i,1);}aId=requestAnimationFrame(lp);}lp();}
-const QZ=[{q:'Какие два знаменитых замка находятся в центре Гродно?',o:['Старый и Новый','Верхний и Нижний','Белый и Красный'],a:0},{q:'Из какого овоща готовят традиционные белорусские драники?',o:['Картофель','Кабачок','Морковь'],a:0},{q:'Как называется фирменная торговая сеть потребительской кооперации?',o:['Родны кут','Белый аист','Свой дом'],a:0},{q:'Что автомагазины облпотребобщества привозят в отдалённые деревни?',o:['Свежий хлеб, выпечку и продукты','Только стройматериалы','Только книги'],a:0}];let qi=0,qok=0;function runQuiz(){qi=0;qok=0;show('g2');nxtQ();}function nxtQ(){const it=QZ[qi];document.getElementById('qp').innerText='Вопрос '+(qi+1)+' из '+QZ.length;document.getElementById('qq').innerText=it.q;const b=document.getElementById('qo');b.innerHTML='';it.o.forEach((t,i)=>{const bt=document.createElement('button');bt.className='pbtn';bt.innerText=t;bt.onclick=()=>{if(i===it.a){bt.style.background='#dcfce7';qok++;}else bt.style.background='#fee2e2';setTimeout(()=>{qi++;if(qi<QZ.length)nxtQ();else if(qok>=3)choosePrize(20,'Гастро-квиз ('+qok+'/4)');else{alert('Верных ответов: '+qok+' из 4 (нужно 3).');menu();}},350);};b.appendChild(bt);});}
-let scrWinPrize = '';
-function runScr(){
+const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+if (tg) { tg.ready(); tg.expand(); }
+let win = null, tInt = null, aId = null;
+const today = new Date().toLocaleDateString('ru-RU');
+
+function show(id) {
+  ['m','g1','g2','g3','ch','w'].forEach(x => document.getElementById(x).classList.add('hide'));
+  document.getElementById(id).classList.remove('hide');
+}
+function menu() {
+  clearInterval(tInt);
+  cancelAnimationFrame(aId);
+  show('m');
+}
+function calcDisc(sc) {
+  if (sc >= 25) return {shop: 5, bake: 15};
+  if (sc >= 20) return {shop: 3, bake: 10};
+  if (sc >= 15) return {shop: 2, bake: 7};
+  return {shop: 1, bake: 5};
+}
+function openWin(gname, pz) {
+  const code = 'RK-' + Math.floor(1000 + Math.random() * 9000);
+  win = {action: 'promo_win', game: gname, prize: pz, code: code, branch: document.getElementById('br').value, date: today};
+  show('w');
+  document.getElementById('pz').innerText = pz;
+  document.getElementById('cd').innerText = code;
+  document.getElementById('dt').innerText = 'Выдан: ' + today + ' • Район: ' + win.branch + ' • Разовый купон на 1 чек (1 раз в сутки, не суммируется со скидками)';
+}
+
+function runArc() {
+  show('g1');
+  const c = document.getElementById('cv'), x = c.getContext('2d');
+  let sc = 0, tm = 60, cx = 140, it = [], fr = 0;
+  const gd = ['🍞','🥐','🥛','🍯','🍎','🧀'];
+  document.getElementById('sc').innerText = 0;
+  document.getElementById('dp').innerText = '0%';
+  document.getElementById('tm').innerText = 60;
+  function mv(e) {
+    const r = c.getBoundingClientRect();
+    const px = e.touches ? e.touches[0].clientX : e.clientX;
+    cx = Math.max(0, Math.min(280, (px - r.left) * (c.width / r.width) - 30));
+  }
+  c.ontouchmove = e => { e.preventDefault(); mv(e); };
+  c.onmousemove = e => { if (e.buttons) mv(e); };
+  tInt = setInterval(() => {
+    tm--;
+    document.getElementById('tm').innerText = tm;
+    if (tm <= 0) {
+      clearInterval(tInt);
+      cancelAnimationFrame(aId);
+      if (sc >= 10) choosePrize(sc, 'Автолавка (' + sc + ' очк.)');
+      else { alert('Поймано ' + sc + ' очк. (нужно 10). Попробуйте ещё раз!'); menu(); }
+    }
+  }, 1000);
+  function lp() {
+    fr++;
+    x.clearRect(0, 0, 340, 300);
+    if (fr % 24 === 0) {
+      const b = Math.random() < 0.22;
+      it.push({x: Math.random() * 300, y: -20, s: 2.6, e: b ? '⛔' : gd[Math.floor(Math.random() * gd.length)], b: b});
+    }
+    x.font = '32px sans-serif';
+    x.fillText('🚚', cx + 8, 290);
+    x.font = '24px sans-serif';
+    for (let i = it.length - 1; i >= 0; i--) {
+      const o = it[i];
+      o.y += o.s;
+      x.fillText(o.e, o.x, o.y);
+      if (o.y > 250 && o.y < 295 && o.x > cx - 15 && o.x < cx + 55) {
+        sc = Math.max(0, sc + (o.b ? -2 : 1));
+        const d = calcDisc(sc);
+        document.getElementById('sc').innerText = sc;
+        document.getElementById('dp').innerText = sc >= 10 ? (d.shop + '% / ' + d.bake + '%') : '0%';
+        it.splice(i, 1);
+      } else if (o.y > 310) it.splice(i, 1);
+    }
+    aId = requestAnimationFrame(lp);
+  }
+  lp();
+}
+
+const QZ = [
+  {q: 'Какие два знаменитых замка находятся в центре Гродно?', o: ['Старый и Новый','Верхний и Нижний','Белый и Красный'], a: 0},
+  {q: 'Из какого овоща готовят традиционные белорусские драники?', o: ['Картофель','Кабачок','Морковь'], a: 0},
+  {q: 'Как называется фирменная торговая сеть потребительской кооперации?', o: ['Родны кут','Белый аист','Свой дом'], a: 0},
+  {q: 'Что автомагазины облпотребобщества привозят в отдалённые деревни?', o: ['Свежий хлеб, выпечку и продукты','Только стройматериалы','Только книги'], a: 0}
+];
+let qi = 0, qok = 0;
+function runQuiz() { qi = 0; qok = 0; show('g2'); nxtQ(); }
+function nxtQ() {
+  const it = QZ[qi];
+  document.getElementById('qp').innerText = 'Вопрос ' + (qi + 1) + ' из ' + QZ.length;
+  document.getElementById('qq').innerText = it.q;
+  const b = document.getElementById('qo');
+  b.innerHTML = '';
+  it.o.forEach((t, i) => {
+    const bt = document.createElement('button');
+    bt.type = 'button';
+    bt.className = 'pbtn';
+    bt.innerText = t;
+    bt.onclick = () => {
+      if (i === it.a) { bt.style.background = '#dcfce7'; qok++; }
+      else bt.style.background = '#fee2e2';
+      setTimeout(() => {
+        qi++;
+        if (qi < QZ.length) nxtQ();
+        else if (qok >= 3) choosePrize(20, 'Гастро-квиз (' + qok + '/4)');
+        else { alert('Верных ответов: ' + qok + ' из 4 (нужно 3).'); menu(); }
+      }, 350);
+    };
+    b.appendChild(bt);
+  });
+}
+
+function runScr() {
   show('g3');
-  const combos = [
-    { icon: "🥐 🥐 🥐", title: "ТРИ В РЯД: ВЫПЕЧКА!", prize: "Скидка 7% на собственную выпечку и кулинарию (после 17:00) и товары «Выгодно сегодня»" },
-    { icon: "🛍 🛍 🛍", title: "ТРИ В РЯД: МАГАЗИН!", prize: "Скидка 2% на покупку от 20 BYN в магазине «Родны кут»" },
-    { icon: "☕ ☕ ☕", title: "ТРИ В РЯД: ОБЩЕПИТ!", prize: "Компот / морс или булочка в подарок при заказе обеда от 8 BYN в столовой/кафе" },
-    { icon: "🥟 🥟 🥟", title: "ТРИ В РЯД: СВОЁ ПРОИЗВОДСТВО!", prize: "Скидка 7% на полуфабрикаты собственного производства" }
+  const imgJuice = '<svg width="30" height="30" viewBox="0 0 64 64" style="vertical-align:middle;margin:0 3px"><path d="M18 18h28l-4 40H22z" fill="#fff" stroke="#334155" stroke-width="4" stroke-linejoin="round"/><path d="M20 32h24l-2.5 24h-19z" fill="#f59e0b"/><circle cx="28" cy="40" r="2.5" fill="#d97706"/><circle cx="35" cy="48" r="2" fill="#d97706"/><path d="M36 52L42 10h10" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const winCombos = [
+    {icon: '🥐 🥐 🥐', title: 'ТРИ В РЯД: ВЫПЕЧКА!', prize: 'Скидка 7% на собственную выпечку и кулинарию (после 17:00) и товары «Выгодно сегодня»'},
+    {icon: '🛒 🛒 🛒', title: 'ТРИ В РЯД: МАГАЗИН!', prize: 'Скидка 2% на покупку от 20 BYN в магазине «Родны кут»'},
+    {icon: imgJuice + imgJuice + imgJuice, title: 'ТРИ В РЯД: ОБЩЕПИТ!', prize: 'Компот / морс или булочка в подарок при заказе обеда от 8 BYN в столовой/кафе'},
+    {icon: '🥟 🥟 🥟', title: 'ТРИ В РЯД: СВОЁ ПРОИЗВОДСТВО!', prize: 'Скидка 7% на полуфабрикаты собственного производства'}
   ];
-  const pick = combos[Math.floor(Math.random() * combos.length)];
-  scrWinPrize = pick.prize;
-  document.getElementById('spText').innerHTML = pick.icon + "<br><span style='font-size:13px;color:#1b6b3a'>" + pick.title + "</span>";
+  const loseCombos = ['🥐 🛒 ' + imgJuice, '🥟 🥐 🛒', imgJuice + ' 🥟 🥐', '🛒 ' + imgJuice + ' 🥟'];
+  const isWin = Math.random() < 0.65;
   const btn = document.getElementById('sbtn');
-  btn.innerText = "🎁 Забрать этот бонус";
-  btn.onclick = function(){
-    const code = 'RK-' + Math.floor(1000 + Math.random() * 9000);
-    win = { action: 'promo_win', game: 'Скретч-карта (' + pick.title + ')', prize: scrWinPrize, code: code, branch: document.getElementById('br').value, date: today };
-    show('w');
-    document.getElementById('pz').innerText = scrWinPrize;
-    document.getElementById('cd').innerText = code;
-    document.getElementById('dt').innerText = 'Выдан: ' + today + ' • Район: ' + win.branch + ' • Разовый купон на 1 чек (1 раз в сутки на 1 участника, не суммируется со скидками)';
-  };
   btn.classList.add('hide');
+
+  if (isWin) {
+    const pick = winCombos[Math.floor(Math.random() * winCombos.length)];
+    document.getElementById('spText').innerHTML = '<div style="font-size:24px">' + pick.icon + '</div><div style="font-size:13px;color:#1b6b3a;margin-top:4px">' + pick.title + '</div>';
+    btn.innerText = '🎁 Забрать этот бонус';
+    btn.style.background = '#1b6b3a';
+    btn.onclick = () => openWin('Скретч-карта (' + pick.title + ')', pick.prize);
+  } else {
+    const miss = loseCombos[Math.floor(Math.random() * loseCombos.length)];
+    document.getElementById('spText').innerHTML = '<div style="font-size:24px">' + miss + '</div><div style="font-size:13px;color:#b91c1c;margin-top:4px">МИМО! Попробуйте ещё раз 😉</div>';
+    btn.innerText = '🔄 Стереть новый билет';
+    btn.style.background = '#d97706';
+    btn.onclick = () => runScr();
+  }
+
   const c = document.getElementById('scv'), x = c.getContext('2d');
   x.globalCompositeOperation = 'source-over';
   x.fillStyle = '#94a3b8';
@@ -39,20 +236,46 @@ function runScr(){
   x.font = 'bold 15px sans-serif';
   x.fillText('✨ СОТРИ МЕНЯ ПАЛЬЦЕМ ✨', 28, 78);
   let st = 0;
-  function sc(cx, cy){
+  function sc(cx, cy) {
     const r = c.getBoundingClientRect();
     x.globalCompositeOperation = 'destination-out';
     x.beginPath();
     x.arc((cx - r.left) * (270 / r.width), (cy - r.top) * (145 / r.height), 22, 0, Math.PI * 2);
     x.fill();
-    if(++st > 16) btn.classList.remove('hide');
+    if (++st > 16) btn.classList.remove('hide');
   }
   c.ontouchmove = e => { e.preventDefault(); sc(e.touches[0].clientX, e.touches[0].clientY); };
-  c.onmousemove = e => { if(e.buttons) sc(e.clientX, e.clientY); };
+  c.onmousemove = e => { if (e.buttons) sc(e.clientX, e.clientY); };
 }
-function choosePrize(sc,gname){show('ch');const d=calcDisc(sc);const opts=['Скидка '+d.bake+'% на собственную выпечку и кулинарию (после 17:00) и товары «Выгодно сегодня»','Скидка '+d.shop+'% на покупку от 20 BYN в магазине «Родны кут»','Компот / морс или булочка в подарок при заказе обеда от 8 BYN в столовой/кафе','Скидка '+d.bake+'% на полуфабрикаты собственного производства'];const box=document.getElementById('plist');box.innerHTML='';opts.forEach(pz=>{const b=document.createElement('button');b.className='pbtn';b.innerText='🎁 '+pz;b.onclick=()=>{const code='RK-'+Math.floor(1000+Math.random()*9000);win={action:'promo_win',game:gname,prize:pz,code:code,branch:document.getElementById('br').value,date:today};show('w');document.getElementById('pz').innerText=pz;document.getElementById('cd').innerText=code;document.getElementById('dt').innerText='Выдан: '+today+' • Район: '+win.branch+' • Разовый купон на 1 чек (1 раз в сутки на 1 участника, не суммируется со скидками)';};box.appendChild(b);});}
-function snd(){if(tg&&win)tg.sendData(JSON.stringify(win));else alert('Купон '+win.code+' готов к отправке в бот!');}
-</script></body></html>
+function choosePrize(sc, gname) {
+  show('ch');
+  const d = calcDisc(sc);
+  const opts = [
+    'Скидка ' + d.bake + '% на собственную выпечку и кулинарию (после 17:00) и товары «Выгодно сегодня»',
+    'Скидка ' + d.shop + '% на покупку от 20 BYN в магазине «Родны кут»',
+    'Компот / морс или булочка в подарок при заказе обеда от 8 BYN в столовой/кафе',
+    'Скидка ' + d.bake + '% на полуфабрикаты собственного производства'
+  ];
+  const box = document.getElementById('plist');
+  box.innerHTML = '';
+  opts.forEach(pz => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pbtn';
+    b.innerText = '🎁 ' + pz;
+    b.onclick = () => openWin(gname, pz);
+    box.appendChild(b);
+  });
+}
 
-
-
+document.getElementById('b1').onclick = runArc;
+document.getElementById('b2').onclick = runQuiz;
+document.getElementById('b3').onclick = runScr;
+['m1','m2','m3','m4'].forEach(id => document.getElementById(id).onclick = menu);
+document.getElementById('bsnd').onclick = () => {
+  if (tg && win) tg.sendData(JSON.stringify(win));
+  else alert('Купон ' + win.code + ' готов к отправке в бот!');
+};
+</script>
+</body>
+</html>
