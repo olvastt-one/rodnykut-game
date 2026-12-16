@@ -7,7 +7,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0fdf4;color:#1e293b;margin:0;padding:12px;text-align:center;user-select:none}
+  html,body{overscroll-behavior:none;overflow-x:hidden} body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0fdf4;color:#1e293b;margin:0;padding:12px;text-align:center;user-select:none}
   .hdr{background:linear-gradient(135deg,#166534,#15803d);color:#fff;padding:12px 14px;border-radius:14px;font-weight:700;font-size:15px;margin-bottom:12px;box-shadow:0 3px 10px rgba(22,101,52,.2);display:flex;align-items:center;justify-content:space-between}
   .snd-btn{border:none;background:rgba(255,255,255,.22);color:#fff;border-radius:10px;padding:4px 10px;font-size:16px;cursor:pointer}
   .card{background:#fff;border-radius:16px;padding:15px;box-shadow:0 4px 14px rgba(0,0,0,.06);margin-bottom:12px}
@@ -49,8 +49,8 @@
   <div style="font-weight:700;font-size:14px"><span id="rcLives">❤️❤️❤️</span> | Очки: <span id="rcSc">0</span> | До финиша: <span id="rcDist">600м</span></div>
   <canvas id="rcCv" width="340" height="320" style="background:#334155"></canvas>
   <div class="rpad">
-    <button class="rbtn" onclick="moveCar(-1)">⬅️ Влево</button>
-    <button class="rbtn" onclick="moveCar(1)">Вправо ➡️</button>
+    <button class="rbtn" ontouchstart="event.preventDefault();moveCar(-1)" onclick="moveCar(-1)">⬅️ Влево</button>
+    <button class="rbtn" ontouchstart="event.preventDefault();moveCar(1)" onclick="moveCar(1)">Вправо ➡️</button>
   </div>
   <div style="font-size:12px;color:#64748b">Объезжайте препятствия (🚧 🪨 🕳️), собирайте продукцию облпо (+10) и доберитесь до финиша!</div>
   <button class="btn btn-g" onclick="menu()">⬅️ В меню игр</button>
@@ -101,7 +101,7 @@
 
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
+if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); }
 
 /* ЗВУКОВОЙ ДВИЖОК (WEB AUDIO API) */
 let sndOn = true, audioCtx = null, lastScrSnd = 0;
@@ -275,21 +275,27 @@ function runRace() {
   const lanes = [75, 170, 265];
   rcLane = 1; rcTilt = 0;
   let carX = lanes[1], carY = 272;
-  let lives = 3, sc = 0, dist = 600, fr = 0, dashY = 0, objs = [], hitFlash = 0, invuln = 0;
-  let finishing = false, finFrame = 0, confetti = [];
+  let lives = 3, sc = 0, dist = 600, dashY = 0, objs = [], hitFlash = 0, invuln = 0;
+  let finishing = false, finTime = 0, confetti = [];
+  let lastTs = 0, distAcc = 0, spawnAcc = 0, lastDistLabel = '';
   const goods = ['🍞','🥐','🥛','🍯','🥟','🍎','🧀'];
   const bads = ['🚧','🪨','🕳️'];
 
-  document.getElementById('rcLives').innerText = '❤️❤️❤️';
-  document.getElementById('rcSc').innerText = 0;
-  document.getElementById('rcDist').innerText = '600м';
+  const elLives = document.getElementById('rcLives');
+  const elSc = document.getElementById('rcSc');
+  const elDist = document.getElementById('rcDist');
+  elLives.innerText = '❤️❤️❤️';
+  elSc.innerText = '0';
+  elDist.innerText = '600м';
 
   let sx = 0;
-  c.ontouchstart = e => { sx = e.touches[0].clientX; };
+  c.ontouchstart = e => { e.preventDefault(); sx = e.touches[0].clientX; };
+  c.ontouchmove = e => { e.preventDefault(); };
   c.ontouchend = e => {
+    e.preventDefault();
     if (finishing) return;
     const dx = e.changedTouches[0].clientX - sx;
-    if (Math.abs(dx) > 25) moveCar(dx > 0 ? 1 : -1);
+    if (Math.abs(dx) > 22) moveCar(dx > 0 ? 1 : -1);
     else {
       const r = c.getBoundingClientRect();
       const tapX = (e.changedTouches[0].clientX - r.left) * (340 / r.width);
@@ -309,7 +315,6 @@ function runRace() {
   };
 
   function drawFinishGate(gy) {
-    /* Клетчатая финишная полоса на асфальте */
     const sq = 14;
     for (let row = 0; row < 2; row++) {
       for (let col = 0; col < 20; col++) {
@@ -317,7 +322,6 @@ function runRace() {
         x.fillRect(30 + col * sq, gy + row * 10, sq, 10);
       }
     }
-    /* Опоры и баннер арки РОДНЫ КУТ */
     x.fillStyle = '#15803d';
     x.fillRect(24, gy - 34, 10, 54);
     x.fillRect(306, gy - 34, 10, 54);
@@ -332,32 +336,44 @@ function runRace() {
     x.textAlign = 'start';
   }
 
-  function loop() {
-    fr++;
-    if (invuln > 0) invuln--;
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    const k60 = dt * 60;
+
+    if (invuln > 0) invuln = Math.max(0, invuln - k60);
     const prog = (600 - dist) / 600;
     const spd = finishing ? 1.8 : (2.1 + Math.pow(prog, 1.3) * 2.6);
-    dashY = (dashY + spd) % 40;
+    dashY = (dashY + spd * k60) % 40;
 
-    /* ~60 секунд на 600 м при 60 FPS (каждые 6 кадров -1 м) */
-    if (!finishing && fr % 6 === 0 && dist > 0) {
-      dist = Math.max(0, dist - 1);
-      document.getElementById('rcDist').innerText = dist + 'м (' + Math.round(35 + prog * 45) + ' км/ч)';
-    }
-
-    const spawnEvery = Math.max(46, Math.round(78 - prog * 28));
-    if (!finishing && fr % spawnEvery === 0 && dist > 35) {
-      const idx = [0, 1, 2].sort(() => Math.random() - 0.5);
-      const obsCnt = (prog > 0.5 && Math.random() < 0.25) ? 2 : 1;
-      for (let k = 0; k < obsCnt; k++) {
-        objs.push({lane: idx[k], y: -28, type: 'obs', e: bads[Math.floor(Math.random() * bads.length)]});
-      }
-      if (Math.random() < 0.9) {
-        objs.push({lane: idx[obsCnt], y: -28, type: 'bonus', e: goods[Math.floor(Math.random() * goods.length)]});
+    if (!finishing && dist > 0) {
+      distAcc += dt;
+      if (distAcc >= 0.1) {
+        const stepM = Math.floor(distAcc / 0.1);
+        distAcc -= stepM * 0.1;
+        dist = Math.max(0, dist - stepM);
+        const lbl = dist + 'м';
+        if (lbl !== lastDistLabel) { lastDistLabel = lbl; elDist.innerText = lbl; }
       }
     }
 
-    /* Отрисовка трассы */
+    const spawnPeriod = Math.max(0.75, 1.3 - prog * 0.45);
+    if (!finishing && dist > 35) {
+      spawnAcc += dt;
+      if (spawnAcc >= spawnPeriod) {
+        spawnAcc = 0;
+        const idx = [0, 1, 2].sort(() => Math.random() - 0.5);
+        const obsCnt = (prog > 0.5 && Math.random() < 0.25) ? 2 : 1;
+        for (let k = 0; k < obsCnt; k++) {
+          objs.push({lane: idx[k], y: -28, type: 'obs', e: bads[Math.floor(Math.random() * bads.length)]});
+        }
+        if (Math.random() < 0.9) {
+          objs.push({lane: idx[obsCnt], y: -28, type: 'bonus', e: goods[Math.floor(Math.random() * goods.length)]});
+        }
+      }
+    }
+
     x.fillStyle = '#16a34a';
     x.fillRect(0, 0, 340, 320);
     x.fillStyle = '#334155';
@@ -375,17 +391,14 @@ function runRace() {
     });
     x.setLineDash([]);
 
-    /* Приближение финишной арки */
     if (dist <= 30 && !finishing) {
-      const gateY = 175 - dist * 6;
-      drawFinishGate(gateY);
+      drawFinishGate(175 - dist * 6);
     }
 
-    /* Препятствия и продукты */
     x.textAlign = 'center';
     for (let i = objs.length - 1; i >= 0; i--) {
       const o = objs[i];
-      o.y += spd;
+      o.y += spd * k60;
       const ox = lanes[o.lane];
       if (o.type === 'obs') {
         x.fillStyle = 'rgba(220, 38, 38, 0.92)';
@@ -402,12 +415,12 @@ function runRace() {
       if (!finishing && o.y > 252 && o.y < 290 && o.lane === rcLane) {
         if (o.type === 'obs') {
           objs.splice(i, 1);
-          if (invuln === 0) {
+          if (invuln <= 0) {
             lives--;
             hitFlash = 10;
             invuln = 55;
             playTone('hit');
-            document.getElementById('rcLives').innerText = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(3 - Math.max(0, lives));
+            elLives.innerText = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(3 - Math.max(0, lives));
             if (lives <= 0) {
               showResult('💥', 'Авария на трассе! Очки: ' + sc, 'Попробуйте ещё раз объехать препятствия и довезти продукты до финиша!', runRace);
               return;
@@ -416,7 +429,7 @@ function runRace() {
         } else {
           sc += 10;
           playTone('coin');
-          document.getElementById('rcSc').innerText = sc;
+          elSc.innerText = sc;
           objs.splice(i, 1);
         }
       } else if (o.y > 335) {
@@ -424,10 +437,9 @@ function runRace() {
       }
     }
 
-    /* Запуск сцены въезда на финиш при 0 м */
     if (dist <= 0 && !finishing) {
       finishing = true;
-      finFrame = 0;
+      finTime = 0;
       objs = [];
       playTone('win');
       const cols = ['#facc15', '#ef4444', '#3b82f6', '#22c55e', '#f97316', '#a855f7'];
@@ -444,18 +456,16 @@ function runRace() {
     }
 
     if (finishing) {
-      finFrame++;
+      finTime += dt;
       drawFinishGate(175);
-      /* Фургон выравнивается по центру и торжественно въезжает под арку */
-      carX += (170 - carX) * 0.1;
-      carY = Math.max(125, carY - 2.3);
+      carX += (170 - carX) * Math.min(1, 0.1 * k60);
+      carY = Math.max(125, carY - 2.3 * k60);
       drawTruck(x, carX, carY, 0);
 
-      /* Салют-конфетти */
       confetti.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.14;
+        p.x += p.vx * k60;
+        p.y += p.vy * k60;
+        p.vy += 0.14 * k60;
         x.fillStyle = p.c;
         x.fillRect(p.x, p.y, p.s, p.s);
       });
@@ -468,7 +478,7 @@ function runRace() {
       x.fillText('🎉 ДОСТАВКА ВЫПОЛНЕНА! 🎉', 170, 253);
       x.textAlign = 'start';
 
-      if (finFrame >= 105) {
+      if (finTime >= 1.8) {
         const bonusLives = lives * 20;
         const total = sc + bonusLives;
         const best = Math.max(total, Number(localStorage.getItem('rk_rc_best') || 0));
@@ -478,15 +488,15 @@ function runRace() {
         return;
       }
     } else {
-      carX += (lanes[rcLane] - carX) * 0.32;
-      rcTilt *= 0.85;
-      if (invuln === 0 || Math.floor(invuln / 5) % 2 === 0) {
+      carX += (lanes[rcLane] - carX) * Math.min(1, 0.32 * k60);
+      rcTilt *= Math.pow(0.85, k60);
+      if (invuln <= 0 || Math.floor(invuln / 5) % 2 === 0) {
         drawTruck(x, carX, carY, rcTilt);
       }
     }
 
     if (hitFlash > 0) {
-      hitFlash--;
+      hitFlash = Math.max(0, hitFlash - k60);
       x.fillStyle = 'rgba(239,68,68,0.28)';
       x.fillRect(0, 0, 340, 320);
     }
@@ -494,7 +504,7 @@ function runRace() {
 
     rcId = requestAnimationFrame(loop);
   }
-  loop();
+  rcId = requestAnimationFrame(loop);
 }
 /* 2. АВТОЛАВКА (30 СЕК) */
 function runArc() {
