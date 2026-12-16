@@ -3,126 +3,508 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Родны кут</title>
-<script src="https://telegram.org"></script>
+<title>Родны кут • Игровая зона</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  body{margin:0;font-family:sans-serif;background:#f4f7f5;color:#1e293b;text-align:center}
-  .hd{background:#1b6b3a;color:#fff;padding:14px;border-radius:0 0 16px 16px}
-  .box{max-width:440px;margin:12px auto;padding:14px;background:#fff;border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
-  select,button{width:100%;padding:12px;margin-top:8px;border-radius:10px;font-size:14px}
-  button{background:#1b6b3a;color:#fff;border:none;font-weight:700;cursor:pointer}
-  .gbtn{background:#fff;color:#1b6b3a;border:2px solid #cbd5e1;text-align:left;display:flex;align-items:center;gap:10px}
-  .pbtn{background:#f8fafc;color:#1e293b;border:2px solid #cbd5e1;text-align:left;font-weight:600}
-  .sbtn{background:#fff;color:#475569;border:1px solid #cbd5e1}
-  canvas{width:100%;height:300px;background:#e0f2fe;border-radius:12px;touch-action:none;display:block;margin-top:8px}
-  .hide{display:none}
-  .cp{background:#fffbeb;border:2px dashed #d97706;padding:14px;border-radius:12px;margin:10px 0}
-  .code{font-size:24px;font-weight:800;color:#1b6b3a}
-  .sw{position:relative;width:270px;height:145px;margin:10px auto;border-radius:12px;overflow:hidden;border:2px dashed #f59e0b}
-  .sp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fffbeb;font-weight:700;color:#b45309;padding:10px}
-  #scv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;background:transparent!important}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0fdf4;color:#1e293b;margin:0;padding:12px;text-align:center;user-select:none}
+  .hdr{background:linear-gradient(135deg,#166534,#15803d);color:#fff;padding:12px 14px;border-radius:14px;font-weight:700;font-size:15px;margin-bottom:12px;box-shadow:0 3px 10px rgba(22,101,52,.2);display:flex;align-items:center;justify-content:space-between}
+  .snd-btn{border:none;background:rgba(255,255,255,.22);color:#fff;border-radius:10px;padding:4px 10px;font-size:16px;cursor:pointer}
+  .card{background:#fff;border-radius:16px;padding:15px;box-shadow:0 4px 14px rgba(0,0,0,.06);margin-bottom:12px}
+  .btn{display:block;width:100%;padding:13px;margin:8px 0;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;color:#fff;background:#16a34a;transition:transform .1s}
+  .btn:active{transform:scale(.98)}
+  .btn-r{background:#dc2626}.btn-o{background:#ea580c}.btn-b{background:#0284c7}.btn-p{background:#7c3aed}.btn-g{background:#64748b}
+  .hide{display:none!important}
+  canvas{background:#e0f2fe;border-radius:12px;display:block;margin:8px auto;touch-action:none;max-width:100%}
+  .pbtn{background:#f8fafc;color:#0f172a;border:2px solid #cbd5e1;text-align:left;padding:12px;margin:7px 0;border-radius:11px;width:100%;font-size:14px;font-weight:600;cursor:pointer}
+  .sc-wrap{position:relative;width:270px;height:145px;margin:10px auto;border-radius:12px;overflow:hidden;border:2px dashed #16a34a}
+  .sc-prz{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;background:#fefce8;padding:8px}
+  #scv{position:absolute;inset:0;margin:0;border-radius:0;background:transparent}
+  .dpad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin:10px auto 4px}
+  .dbtn{height:52px;border:none;border-radius:12px;background:#dcfce7;color:#166534;font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.08)}
+  .dbtn:active{background:#86efac}
+  .rpad{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px auto 4px;max-width:340px}
+  .rbtn{height:54px;border:none;border-radius:12px;background:#dbeafe;color:#1e40af;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.08)}
+  .rbtn:active{background:#93c5fd}
+  .rec{font-size:12px;color:#475569;background:#f1f5f9;padding:8px 10px;border-radius:10px;margin-bottom:10px;line-height:1.4}
 </style>
 </head>
 <body>
-<div class="hd"><b>🌿 РОДНЫ КУТ • ВКУС ГРОДНЕНЩИНЫ</b></div>
-
-<div class="box" id="m">
-  <p style="margin:0;font-size:13px;color:#475569">📍 Ваш район / филиал:</p>
-  <select id="br">
-    <option>Гродненский городской</option><option>Берестовицкий</option>
-    <option>Волковысский</option><option>Вороновский</option>
-    <option>Дятловский</option><option>Зельвенский</option>
-    <option>Ивьевский</option><option>Кореличский</option>
-    <option>Лидский</option><option>Мостовский</option>
-    <option>Новогрудский</option><option>Островецкий</option>
-    <option>Ошмянский</option><option>Свислочский</option>
-    <option>Слонимский</option><option>Сморгонский</option>
-    <option>Щучинский</option>
-  </select>
-  <button type="button" class="gbtn" id="b1"><span style="font-size:28px">🚚</span><span><b>1. Загрузи автолавку (60 сек)</b><br><small style="color:#64748b;font-weight:400">Чем больше продуктов — тем выше скидка!</small></span></button>
-  <button type="button" class="gbtn" id="b2"><span style="font-size:28px">🧠</span><span><b>2. Квиз по Гродненщине (5 вопросов)</b><br><small style="color:#64748b;font-weight:400">4 вопроса о родном крае и кухне</small></span></button>
-  <button type="button" class="gbtn" id="b3"><span style="font-size:28px">🎫</span><span><b>3. Скретч-карта дня</b><br><small style="color:#64748b;font-weight:400">Сотрите слой пальцем и откройте бонус</small></span></button>
-  <p style="font-size:11px;color:#64748b;margin-top:10px">ℹ️ Играть ради рекорда можно без ограничений. Купон выдаётся <b>1 раз в сутки</b> на 1 участника.</p>
+<div class="hdr">
+  <span>🌿 РОДНЫ КУТ • ИГРЫ</span>
+  <button id="sndBtn" class="snd-btn" onclick="toggleSnd()">🔊</button>
 </div>
 
-<div class="box hide" id="g1">
-  <div>Поймано: <b id="sc">0</b> (скидка: <b id="dp">0%</b>) | ⏱ <b id="tm">60</b>с</div>
+<div id="m" class="card">
+  <div style="font-size:14px;color:#475569;margin-bottom:8px">Выберите игру, чтобы весело провести время:</div>
+  <div class="rec" id="recs">🏆 Рекорды — Гонка: 0 | Автолавка: 0 | Змейка: 0</div>
+  <button class="btn btn-r" onclick="runRace()">1. 🚐 Гонка доставки до финиша</button>
+  <button class="btn" onclick="runArc()">2. 🚚 Загрузи автолавку (30 сек)</button>
+  <button class="btn btn-p" onclick="runSnake()">3. 🐍 Вкусная змейка</button>
+  <button class="btn btn-b" onclick="runQuiz()">4. 🏰 Квиз по Гродненщине (5 вопросов)</button>
+  <button class="btn btn-o" onclick="runScr()">5. 🎟 Скретч-карта удачи</button>
+</div>
+
+<div id="g5" class="card hide">
+  <div style="font-weight:700;font-size:14px"><span id="rcLives">❤️❤️❤️</span> | Очки: <span id="rcSc">0</span> | До финиша: <span id="rcDist">600м</span></div>
+  <canvas id="rcCv" width="340" height="320" style="background:#334155"></canvas>
+  <div class="rpad">
+    <button class="rbtn" onclick="moveCar(-1)">⬅️ Влево</button>
+    <button class="rbtn" onclick="moveCar(1)">Вправо ➡️</button>
+  </div>
+  <div style="font-size:12px;color:#64748b">Объезжайте препятствия (🚧 🪨 🕳️), собирайте продукцию облпо (+10) и доберитесь до финиша!</div>
+  <button class="btn btn-g" onclick="menu()">⬅️ В меню игр</button>
+</div>
+
+<div id="g1" class="card hide">
+  <div style="font-weight:700;font-size:15px">Поймано: <span id="sc">0</span> | ⏱ <span id="tm">30</span>с</div>
   <canvas id="cv" width="340" height="300"></canvas>
-  <p style="font-size:11px;color:#64748b">Ловите товары (+1), избегайте знаков ⛔ (-2).</p>
-  <button type="button" class="sbtn" id="m1">⬅️ В меню игр</button>
+  <div style="font-size:12px;color:#64748b">Двигайте автолавку пальцем: ловите продукты (+1), избегайте знаков ⛔ (-3).</div>
+  <button class="btn btn-g" onclick="menu()">⬅️ В меню игр</button>
 </div>
 
-<div class="box hide" id="g2">
-  <div id="qp" style="font-size:12px;color:#64748b"></div>
-  <h3 id="qq" style="font-size:16px"></h3>
+<div id="g4" class="card hide">
+  <div style="font-weight:700;font-size:15px">Собрано вкусностей: <span id="snSc">0</span> | Рекорд: <span id="snBest">0</span></div>
+  <canvas id="snCv" width="340" height="340" style="background:#ecfccb;border:2px solid #84cc16"></canvas>
+  <div class="dpad">
+    <div></div><button class="dbtn" onclick="setDir(0,-1)">⬆️</button><div></div>
+    <button class="dbtn" onclick="setDir(-1,0)">⬅️</button><button class="dbtn" onclick="setDir(0,1)">⬇️</button><button class="dbtn" onclick="setDir(1,0)">➡️</button>
+  </div>
+  <div style="font-size:12px;color:#64748b">Собирайте хлеб, выпечку, ягоды и мёд. Управление — кнопки или свайп.</div>
+  <button class="btn btn-g" onclick="menu()">⬅️ В меню игр</button>
+</div>
+
+<div id="g2" class="card hide">
+  <div id="qp" style="font-size:13px;color:#64748b;margin-bottom:6px"></div>
+  <div id="qq" style="font-weight:700;font-size:16px;margin-bottom:12px"></div>
   <div id="qo"></div>
-  <button type="button" class="sbtn" id="m2">⬅️ В меню игр</button>
+  <button class="btn btn-g" onclick="menu()">⬅️ В меню игр</button>
 </div>
 
-<div class="box hide" id="g3">
-  <h3 style="font-size:16px;margin:0">Сотрите защитный слой 👇</h3>
-  <div class="sw">
-    <div class="sp" id="spText"></div>
+<div id="g3" class="card hide">
+  <div style="font-weight:700;margin-bottom:4px">Сотрите защитный слой пальцем:</div>
+  <div class="sc-wrap">
+    <div class="sc-prz" id="spText"></div>
     <canvas id="scv" width="270" height="145"></canvas>
   </div>
-  <button type="button" id="sbtn" class="hide">🎁 Забрать этот бонус</button>
-  <button type="button" class="sbtn" id="m3">⬅️ В меню игр</button>
+  <button id="sbtn" class="btn hide" onclick="runScr()">🔄 Стереть новую карту</button>
+  <button class="btn btn-g" onclick="menu()">⬅️ В меню игр</button>
 </div>
 
-<div class="box hide" id="ch">
-  <h3>🎉 Отличный результат!</h3>
-  <p style="font-size:13px;color:#475569">Выберите <b>один</b> бонус:</p>
-  <div id="plist"></div>
+<div id="res" class="card hide">
+  <div id="resIcon" style="font-size:48px;margin-bottom:6px">🎉</div>
+  <div id="resTitle" style="font-weight:800;font-size:18px;color:#166534;margin-bottom:6px"></div>
+  <div id="resSub" style="font-size:14px;color:#475569;margin-bottom:14px"></div>
+  <button id="againBtn" class="btn">🔄 Сыграть ещё раз</button>
+  <button class="btn btn-g" onclick="menu()">⬅️ В меню игр</button>
 </div>
 
-<div class="box hide" id="w">
-  <h3>🎟 Ваш персональный купон</h3>
-  <div class="cp">
-    <div id="pz" style="font-weight:700"></div>
-    <div class="code" id="cd"></div>
-    <div id="dt" style="font-size:11px;color:#78350f;margin-top:6px"></div>
-  </div>
-  <button type="button" id="bsnd">📩 Сохранить купон в Telegram-бот</button>
-  <button type="button" class="sbtn" id="m4">🔄 Сыграть ещё раз</button>
-</div>
 <script>
-const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
-let win = null, tInt = null, aId = null;
-const today = new Date().toLocaleDateString('ru-RU');
 
+/* ЗВУКОВОЙ ДВИЖОК (WEB AUDIO API) */
+let sndOn = true, audioCtx = null, lastScrSnd = 0;
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+function toggleSnd() {
+  sndOn = !sndOn;
+  document.getElementById('sndBtn').innerText = sndOn ? '🔊' : '🔇';
+  if (sndOn) { initAudio(); playTone('coin'); }
+}
+function playTone(type) {
+  if (!sndOn) return;
+  try {
+    initAudio();
+    const now = audioCtx.currentTime;
+    if (type === 'coin') {
+      [987.77, 1318.51].forEach((f, idx) => {
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now + idx * 0.055);
+        g.gain.setValueAtTime(0.2, now + idx * 0.055);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.24);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now + idx * 0.055); osc.stop(now + idx * 0.055 + 0.25);
+      });
+    } else if (type === 'eat') {
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(760, now + 0.11);
+      g.gain.setValueAtTime(0.24, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.13);
+    } else if (type === 'hit') {
+      /* Выраженный двухфазный удар + шумовой хруст столкновения */
+      const bufSize = Math.floor(audioCtx.sampleRate * 0.24);
+      const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buf;
+      const flt = audioCtx.createBiquadFilter();
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(650, now);
+      const ng = audioCtx.createGain();
+      ng.gain.setValueAtTime(0.38, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      noise.connect(flt); flt.connect(ng); ng.connect(audioCtx.destination);
+      noise.start(now);
+
+      [145, 78].forEach((f, idx) => {
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(f, now + idx * 0.085);
+        osc.frequency.exponentialRampToValueAtTime(32, now + idx * 0.085 + 0.18);
+        g.gain.setValueAtTime(0.38, now + idx * 0.085);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.085 + 0.19);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now + idx * 0.085); osc.stop(now + idx * 0.085 + 0.2);
+      });
+    } else if (type === 'bad') {
+      [523.25, 392.00].forEach((f, idx) => {
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now + idx * 0.11);
+        g.gain.setValueAtTime(0.16, now + idx * 0.11);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.22);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now + idx * 0.11); osc.stop(now + idx * 0.11 + 0.23);
+      });
+    } else if (type === 'scratch') {
+      if (Date.now() - lastScrSnd < 65) return;
+      lastScrSnd = Date.now();
+      const bufSize = Math.floor(audioCtx.sampleRate * 0.045);
+      const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      const flt = audioCtx.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.frequency.setValueAtTime(2400, now);
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.12, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+      src.connect(flt); flt.connect(g); g.connect(audioCtx.destination);
+      src.start(now);
+    } else if (type === 'win') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now + idx * 0.09);
+        g.gain.setValueAtTime(0.2, now + idx * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.32);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now + idx * 0.09); osc.stop(now + idx * 0.09 + 0.33);
+      });
+    }
+  } catch (e) {}
+}
+
+let tInt, aId, snInt, rcId;
+function stopTimers() {
+  clearInterval(tInt);
+  clearInterval(snInt);
+  cancelAnimationFrame(aId);
+  cancelAnimationFrame(rcId);
+}
+function updRecs() {
+  const b1 = localStorage.getItem('rk_arc_best') || 0;
+  const b2 = localStorage.getItem('rk_snk_best') || 0;
+  const b3 = localStorage.getItem('rk_rc_best') || 0;
+  document.getElementById('recs').innerText = '🏆 Рекорды — Гонка: ' + b3 + ' | Автолавка: ' + b1 + ' | Змейка: ' + b2;
+}
 function show(id) {
-  ['m','g1','g2','g3','ch','w'].forEach(x => document.getElementById(x).classList.add('hide'));
+  stopTimers();
+  ['m','g1','g2','g3','g4','g5','res'].forEach(x => document.getElementById(x).classList.add('hide'));
   document.getElementById(id).classList.remove('hide');
 }
-function menu() {
-  clearInterval(tInt);
-  cancelAnimationFrame(aId);
-  show('m');
-}
-function calcDisc(sc) {
-  if (sc >= 25) return {shop: 5, bake: 15};
-  if (sc >= 20) return {shop: 3, bake: 10};
-  if (sc >= 15) return {shop: 2, bake: 7};
-  return {shop: 1, bake: 5};
-}
-function openWin(gname, pz) {
-  const code = 'RK-' + Math.floor(1000 + Math.random() * 9000);
-  win = {action: 'promo_win', game: gname, prize: pz, code: code, branch: document.getElementById('br').value, date: today};
-  show('w');
-  document.getElementById('pz').innerText = pz;
-  document.getElementById('cd').innerText = code;
-  document.getElementById('dt').innerText = 'Выдан: ' + today + ' • Район: ' + win.branch + ' • Разовый купон на 1 чек (1 раз в сутки, не суммируется со скидками)';
+function menu() { updRecs(); show('m'); }
+function showResult(icon, title, sub, replayFn) {
+  document.getElementById('resIcon').innerText = icon;
+  document.getElementById('resTitle').innerText = title;
+  document.getElementById('resSub').innerText = sub;
+  document.getElementById('againBtn').onclick = replayFn;
+  show('res');
 }
 
+/* 1. ГОНКА ДОСТАВКИ ДО ФИНИША */
+let rcLane = 1, rcTilt = 0;
+function moveCar(dir) {
+  initAudio();
+  const next = Math.max(0, Math.min(2, rcLane + dir));
+  if (next !== rcLane) { rcLane = next; rcTilt = dir * 0.16; }
+}
+function drawTruck(x, cx, cy, tilt) {
+  x.save();
+  x.translate(cx, cy);
+  x.rotate(tilt);
+  x.fillStyle = 'rgba(0,0,0,0.28)';
+  x.beginPath(); x.roundRect(-19, -28, 42, 60, 8); x.fill();
+  const grad = x.createLinearGradient(0, -30, 0, -68);
+  grad.addColorStop(0, 'rgba(254,240,138,0.45)');
+  grad.addColorStop(1, 'rgba(254,240,138,0)');
+  x.fillStyle = grad;
+  x.beginPath(); x.moveTo(-14, -30); x.lineTo(-24, -68); x.lineTo(-4, -68); x.lineTo(-6, -30); x.fill();
+  x.beginPath(); x.moveTo(6, -30); x.lineTo(4, -68); x.lineTo(24, -68); x.lineTo(14, -30); x.fill();
+  x.fillStyle = '#16a34a';
+  x.strokeStyle = '#ffffff';
+  x.lineWidth = 2;
+  x.beginPath(); x.roundRect(-18, -10, 36, 40, 5); x.fill(); x.stroke();
+  x.fillStyle = '#facc15';
+  x.fillRect(-14, 4, 28, 6);
+  x.fillStyle = '#ffffff';
+  x.beginPath(); x.roundRect(-16, -30, 32, 21, [9, 9, 2, 2]); x.fill();
+  x.fillStyle = '#0f172a';
+  x.beginPath(); x.roundRect(-13, -25, 26, 9, 3); x.fill();
+  x.fillStyle = '#fef08a';
+  x.fillRect(-14, -31, 6, 3); x.fillRect(8, -31, 6, 3);
+  x.fillStyle = '#ef4444';
+  x.fillRect(-14, 29, 7, 3); x.fillRect(7, 29, 7, 3);
+  x.restore();
+}
+function runRace() {
+  initAudio();
+  show('g5');
+  const c = document.getElementById('rcCv'), x = c.getContext('2d');
+  const lanes = [75, 170, 265];
+  rcLane = 1; rcTilt = 0;
+  let carX = lanes[1], carY = 272;
+  let lives = 3, sc = 0, dist = 600, fr = 0, dashY = 0, objs = [], hitFlash = 0, invuln = 0;
+  let finishing = false, finFrame = 0, confetti = [];
+  const goods = ['🍞','🥐','🥛','🍯','🥟','🍎','🧀'];
+  const bads = ['🚧','🪨','🕳️'];
+
+  document.getElementById('rcLives').innerText = '❤️❤️❤️';
+  document.getElementById('rcSc').innerText = 0;
+  document.getElementById('rcDist').innerText = '600м';
+
+  let sx = 0;
+  c.ontouchstart = e => { sx = e.touches[0].clientX; };
+  c.ontouchend = e => {
+    if (finishing) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 25) moveCar(dx > 0 ? 1 : -1);
+    else {
+      const r = c.getBoundingClientRect();
+      const tapX = (e.changedTouches[0].clientX - r.left) * (340 / r.width);
+      moveCar(tapX < 170 ? -1 : 1);
+    }
+  };
+  c.onclick = e => {
+    if (finishing) return;
+    const r = c.getBoundingClientRect();
+    const tapX = (e.clientX - r.left) * (340 / r.width);
+    moveCar(tapX < 170 ? -1 : 1);
+  };
+  document.onkeydown = e => {
+    if (finishing) return;
+    if (e.key === 'ArrowLeft') moveCar(-1);
+    else if (e.key === 'ArrowRight') moveCar(1);
+  };
+
+  function drawFinishGate(gy) {
+    /* Клетчатая финишная полоса на асфальте */
+    const sq = 14;
+    for (let row = 0; row < 2; row++) {
+      for (let col = 0; col < 20; col++) {
+        x.fillStyle = (row + col) % 2 === 0 ? '#ffffff' : '#0f172a';
+        x.fillRect(30 + col * sq, gy + row * 10, sq, 10);
+      }
+    }
+    /* Опоры и баннер арки РОДНЫ КУТ */
+    x.fillStyle = '#15803d';
+    x.fillRect(24, gy - 34, 10, 54);
+    x.fillRect(306, gy - 34, 10, 54);
+    x.fillStyle = '#166534';
+    x.strokeStyle = '#facc15';
+    x.lineWidth = 3;
+    x.beginPath(); x.roundRect(22, gy - 42, 296, 28, 7); x.fill(); x.stroke();
+    x.fillStyle = '#ffffff';
+    x.font = 'bold 14px sans-serif';
+    x.textAlign = 'center';
+    x.fillText('🏁 ФИНИШ • РОДНЫ КУТ 🏁', 170, gy - 23);
+    x.textAlign = 'start';
+  }
+
+  function loop() {
+    fr++;
+    if (invuln > 0) invuln--;
+    const prog = (600 - dist) / 600;
+    const spd = finishing ? 1.8 : (2.1 + Math.pow(prog, 1.3) * 2.6);
+    dashY = (dashY + spd) % 40;
+
+    /* ~60 секунд на 600 м при 60 FPS (каждые 6 кадров -1 м) */
+    if (!finishing && fr % 6 === 0 && dist > 0) {
+      dist = Math.max(0, dist - 1);
+      document.getElementById('rcDist').innerText = dist + 'м (' + Math.round(35 + prog * 45) + ' км/ч)';
+    }
+
+    const spawnEvery = Math.max(46, Math.round(78 - prog * 28));
+    if (!finishing && fr % spawnEvery === 0 && dist > 35) {
+      const idx = [0, 1, 2].sort(() => Math.random() - 0.5);
+      const obsCnt = (prog > 0.5 && Math.random() < 0.25) ? 2 : 1;
+      for (let k = 0; k < obsCnt; k++) {
+        objs.push({lane: idx[k], y: -28, type: 'obs', e: bads[Math.floor(Math.random() * bads.length)]});
+      }
+      if (Math.random() < 0.9) {
+        objs.push({lane: idx[obsCnt], y: -28, type: 'bonus', e: goods[Math.floor(Math.random() * goods.length)]});
+      }
+    }
+
+    /* Отрисовка трассы */
+    x.fillStyle = '#16a34a';
+    x.fillRect(0, 0, 340, 320);
+    x.fillStyle = '#334155';
+    x.fillRect(28, 0, 284, 320);
+    x.fillStyle = '#facc15';
+    x.fillRect(28, 0, 5, 320);
+    x.fillRect(307, 0, 5, 320);
+
+    x.strokeStyle = '#cbd5e1';
+    x.lineWidth = 3;
+    x.setLineDash([22, 18]);
+    x.lineDashOffset = -dashY;
+    [122, 218].forEach(lx => {
+      x.beginPath(); x.moveTo(lx, 0); x.lineTo(lx, 320); x.stroke();
+    });
+    x.setLineDash([]);
+
+    /* Приближение финишной арки */
+    if (dist <= 30 && !finishing) {
+      const gateY = 175 - dist * 6;
+      drawFinishGate(gateY);
+    }
+
+    /* Препятствия и продукты */
+    x.textAlign = 'center';
+    for (let i = objs.length - 1; i >= 0; i--) {
+      const o = objs[i];
+      o.y += spd;
+      const ox = lanes[o.lane];
+      if (o.type === 'obs') {
+        x.fillStyle = 'rgba(220, 38, 38, 0.92)';
+        x.strokeStyle = '#ffffff';
+        x.lineWidth = 2.5;
+        x.beginPath(); x.arc(ox, o.y - 8, 19, 0, Math.PI * 2); x.fill(); x.stroke();
+        x.font = '23px sans-serif';
+        x.fillText(o.e, ox, o.y);
+      } else {
+        x.font = '28px sans-serif';
+        x.fillText(o.e, ox, o.y);
+      }
+
+      if (!finishing && o.y > 252 && o.y < 290 && o.lane === rcLane) {
+        if (o.type === 'obs') {
+          objs.splice(i, 1);
+          if (invuln === 0) {
+            lives--;
+            hitFlash = 10;
+            invuln = 55;
+            playTone('hit');
+            document.getElementById('rcLives').innerText = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(3 - Math.max(0, lives));
+            if (lives <= 0) {
+              showResult('💥', 'Авария на трассе! Очки: ' + sc, 'Попробуйте ещё раз объехать препятствия и довезти продукты до финиша!', runRace);
+              return;
+            }
+          }
+        } else {
+          sc += 10;
+          playTone('coin');
+          document.getElementById('rcSc').innerText = sc;
+          objs.splice(i, 1);
+        }
+      } else if (o.y > 335) {
+        objs.splice(i, 1);
+      }
+    }
+
+    /* Запуск сцены въезда на финиш при 0 м */
+    if (dist <= 0 && !finishing) {
+      finishing = true;
+      finFrame = 0;
+      objs = [];
+      playTone('win');
+      const cols = ['#facc15', '#ef4444', '#3b82f6', '#22c55e', '#f97316', '#a855f7'];
+      for (let k = 0; k < 55; k++) {
+        confetti.push({
+          x: 170 + (Math.random() - 0.5) * 160,
+          y: 120 + (Math.random() - 0.5) * 60,
+          vx: (Math.random() - 0.5) * 5,
+          vy: -2 - Math.random() * 4,
+          c: cols[k % cols.length],
+          s: 5 + Math.random() * 5
+        });
+      }
+    }
+
+    if (finishing) {
+      finFrame++;
+      drawFinishGate(175);
+      /* Фургон выравнивается по центру и торжественно въезжает под арку */
+      carX += (170 - carX) * 0.1;
+      carY = Math.max(125, carY - 2.3);
+      drawTruck(x, carX, carY, 0);
+
+      /* Салют-конфетти */
+      confetti.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.14;
+        x.fillStyle = p.c;
+        x.fillRect(p.x, p.y, p.s, p.s);
+      });
+
+      x.fillStyle = 'rgba(22, 101, 52, 0.92)';
+      x.beginPath(); x.roundRect(45, 225, 250, 44, 12); x.fill();
+      x.fillStyle = '#facc15';
+      x.font = 'bold 17px sans-serif';
+      x.textAlign = 'center';
+      x.fillText('🎉 ДОСТАВКА ВЫПОЛНЕНА! 🎉', 170, 253);
+      x.textAlign = 'start';
+
+      if (finFrame >= 105) {
+        const bonusLives = lives * 20;
+        const total = sc + bonusLives;
+        const best = Math.max(total, Number(localStorage.getItem('rk_rc_best') || 0));
+        localStorage.setItem('rk_rc_best', best);
+        const prize = total >= 200 ? '🥇 Золотой кубок «Родны кут»' : (total >= 130 ? '🥈 Серебряный руль доставки' : '🥉 Бронзовый значок водителя');
+        showResult('🏆', 'Награждение: ' + prize, 'Собрано очков: ' + sc + ' + бонус за целую машину (' + bonusLives + ') = ' + total + ' (Рекорд: ' + best + ')', runRace);
+        return;
+      }
+    } else {
+      carX += (lanes[rcLane] - carX) * 0.32;
+      rcTilt *= 0.85;
+      if (invuln === 0 || Math.floor(invuln / 5) % 2 === 0) {
+        drawTruck(x, carX, carY, rcTilt);
+      }
+    }
+
+    if (hitFlash > 0) {
+      hitFlash--;
+      x.fillStyle = 'rgba(239,68,68,0.28)';
+      x.fillRect(0, 0, 340, 320);
+    }
+    x.textAlign = 'start';
+
+    rcId = requestAnimationFrame(loop);
+  }
+  loop();
+}
+/* 2. АВТОЛАВКА (30 СЕК) */
 function runArc() {
+  initAudio();
   show('g1');
   const c = document.getElementById('cv'), x = c.getContext('2d');
-  let sc = 0, tm = 60, cx = 140, it = [], fr = 0;
-  const gd = ['🍞','🥐','🥛','🍯','🍎','🧀'];
+  let sc = 0, tm = 30, cx = 140, it = [], fr = 0;
+  const gd = ['🍞','🥐','🥛','🍯','🍎','🧀','🍓'];
   document.getElementById('sc').innerText = 0;
-  document.getElementById('dp').innerText = '0%';
-  document.getElementById('tm').innerText = 60;
+  document.getElementById('tm').innerText = 30;
   function mv(e) {
     const r = c.getBoundingClientRect();
     const px = e.touches ? e.touches[0].clientX : e.clientX;
@@ -134,18 +516,18 @@ function runArc() {
     tm--;
     document.getElementById('tm').innerText = tm;
     if (tm <= 0) {
-      clearInterval(tInt);
-      cancelAnimationFrame(aId);
-      if (sc >= 10) choosePrize(sc, 'Автолавка (' + sc + ' очк.)');
-      else { alert('Поймано ' + sc + ' очк. (нужно 10). Попробуйте ещё раз!'); menu(); }
+      playTone('win');
+      const best = Math.max(sc, Number(localStorage.getItem('rk_arc_best') || 0));
+      localStorage.setItem('rk_arc_best', best);
+      showResult('🚚', 'Рейс завершён! Счёт: ' + sc, 'Ваш личный рекорд в «Автолавке»: ' + best + ' очк.', runArc);
     }
   }, 1000);
   function lp() {
     fr++;
     x.clearRect(0, 0, 340, 300);
-    if (fr % 24 === 0) {
-      const b = Math.random() < 0.22;
-      it.push({x: Math.random() * 300, y: -20, s: 2.6, e: b ? '⛔' : gd[Math.floor(Math.random() * gd.length)], b: b});
+    if (fr % 16 === 0) {
+      const b = Math.random() < 0.32;
+      it.push({x: Math.random() * 300, y: -20, s: 3.6 + Math.random() * 0.8, e: b ? '⛔' : gd[Math.floor(Math.random() * gd.length)], b: b});
     }
     x.font = '32px sans-serif';
     x.fillText('🚚', cx + 8, 290);
@@ -155,10 +537,9 @@ function runArc() {
       o.y += o.s;
       x.fillText(o.e, o.x, o.y);
       if (o.y > 250 && o.y < 295 && o.x > cx - 15 && o.x < cx + 55) {
-        sc = Math.max(0, sc + (o.b ? -2 : 1));
-        const d = calcDisc(sc);
+        if (o.b) playTone('hit'); else playTone('coin');
+        sc = Math.max(0, sc + (o.b ? -3 : 1));
         document.getElementById('sc').innerText = sc;
-        document.getElementById('dp').innerText = sc >= 10 ? (d.shop + '% / ' + d.bake + '%') : '0%';
         it.splice(i, 1);
       } else if (o.y > 310) it.splice(i, 1);
     }
@@ -167,6 +548,87 @@ function runArc() {
   lp();
 }
 
+/* 3. ВКУСНАЯ ЗМЕЙКА */
+let snDir = {x: 1, y: 0}, snNext = {x: 1, y: 0};
+function setDir(dx, dy) {
+  initAudio();
+  if (snDir.x + dx === 0 && snDir.y + dy === 0) return;
+  snNext = {x: dx, y: dy};
+}
+function runSnake() {
+  initAudio();
+  show('g4');
+  const c = document.getElementById('snCv'), x = c.getContext('2d');
+  const grid = 20, tiles = 17;
+  let snake = [{x: 8, y: 8}, {x: 7, y: 8}, {x: 6, y: 8}];
+  snDir = {x: 1, y: 0}; snNext = {x: 1, y: 0};
+  let sc = 0;
+  const foods = ['🍞','🥐','🍓','🫐','🥛','🍯','🍎','🥟','🍒'];
+  let best = Number(localStorage.getItem('rk_snk_best') || 0);
+  document.getElementById('snSc').innerText = 0;
+  document.getElementById('snBest').innerText = best;
+
+  function spawnFood() {
+    while (true) {
+      const fx = Math.floor(Math.random() * tiles), fy = Math.floor(Math.random() * tiles);
+      if (!snake.some(s => s.x === fx && s.y === fy)) {
+        return {x: fx, y: fy, e: foods[Math.floor(Math.random() * foods.length)]};
+      }
+    }
+  }
+  let food = spawnFood();
+
+  let tx = 0, ty = 0;
+  c.ontouchstart = e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; };
+  c.ontouchmove = e => {
+    e.preventDefault();
+    const dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty;
+    if (Math.abs(dx) > 20 || Math.abs(dy) > 20) {
+      if (Math.abs(dx) > Math.abs(dy)) setDir(dx > 0 ? 1 : -1, 0);
+      else setDir(0, dy > 0 ? 1 : -1);
+      tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+    }
+  };
+  document.onkeydown = e => {
+    if (e.key === 'ArrowUp') setDir(0, -1);
+    else if (e.key === 'ArrowDown') setDir(0, 1);
+    else if (e.key === 'ArrowLeft') setDir(-1, 0);
+    else if (e.key === 'ArrowRight') setDir(1, 0);
+  };
+
+  function step() {
+    snDir = snNext;
+    const head = {x: snake[0].x + snDir.x, y: snake[0].y + snDir.y};
+    if (head.x < 0 || head.x >= tiles || head.y < 0 || head.y >= tiles || snake.some(s => s.x === head.x && s.y === head.y)) {
+      playTone('hit');
+      if (sc > best) { best = sc; localStorage.setItem('rk_snk_best', best); }
+      showResult('🐍', 'Игра окончена! Собрано: ' + sc, 'Личный рекорд в «Змейке»: ' + best + ' вкусностей.', runSnake);
+      return;
+    }
+    snake.unshift(head);
+    if (head.x === food.x && head.y === food.y) {
+      sc++;
+      playTone('eat');
+      document.getElementById('snSc').innerText = sc;
+      if (sc > best) { best = sc; localStorage.setItem('rk_snk_best', best); document.getElementById('snBest').innerText = best; }
+      food = spawnFood();
+    } else {
+      snake.pop();
+    }
+    x.clearRect(0, 0, 340, 340);
+    x.font = '18px sans-serif';
+    x.fillText(food.e, food.x * grid + 1, food.y * grid + 17);
+    snake.forEach((s, idx) => {
+      x.fillStyle = idx === 0 ? '#15803d' : '#22c55e';
+      x.beginPath();
+      x.roundRect(s.x * grid + 1, s.y * grid + 1, grid - 2, grid - 2, 6);
+      x.fill();
+    });
+  }
+  snInt = setInterval(step, 175);
+}
+
+/* 4. КВИЗ ПО ГРОДНЕНЩИНЕ (16 ВОПРОСОВ) */
 const QZ_ALL = [
   {q: 'В каком городе Гродненщины находится знаменитый замок Гедимина?', o: ['Лида','Слоним','Волковыск'], a: 0},
   {q: 'Какой город в XIII веке был первой столицей Великого Княжества Литовского?', o: ['Новогрудок','Ошмяны','Щучин'], a: 0},
@@ -187,6 +649,7 @@ const QZ_ALL = [
 ];
 let QZ = [], qi = 0, qok = 0;
 function runQuiz() {
+  initAudio();
   QZ = [...QZ_ALL].sort(() => Math.random() - 0.5).slice(0, 5);
   qi = 0; qok = 0;
   show('g2');
@@ -204,46 +667,48 @@ function nxtQ() {
     bt.className = 'pbtn';
     bt.innerText = t;
     bt.onclick = () => {
-      if (i === it.a) { bt.style.background = '#dcfce7'; qok++; }
-      else bt.style.background = '#fee2e2';
+      if (i === it.a) { bt.style.background = '#dcfce7'; qok++; playTone('coin'); }
+      else { bt.style.background = '#fee2e2'; playTone('bad'); }
       setTimeout(() => {
         qi++;
         if (qi < QZ.length) nxtQ();
-        else if (qok >= 4) choosePrize(20, 'Квиз по Гродненщине (' + qok + '/5)');
-        else { alert('Верных ответов: ' + qok + ' из 5 (нужно минимум 4). Попробуйте ещё раз!'); menu(); }
+        else {
+          playTone('win');
+          const rank = qok === 5 ? 'Настоящий знаток Гродненщины!' : (qok >= 3 ? 'Отличный результат!' : 'Хорошая разминка — попробуйте ещё раз!');
+          showResult('🏰', 'Верных ответов: ' + qok + ' из 5', rank, runQuiz);
+        }
       }, 350);
     };
     b.appendChild(bt);
   });
 }
+
+/* 5. СКРЕТЧ-КАРТА УДАЧИ */
 function runScr() {
+  initAudio();
   show('g3');
-  const imgJuice = '<svg width="30" height="30" viewBox="0 0 64 64" style="vertical-align:middle;margin:0 3px"><path d="M18 18h28l-4 40H22z" fill="#fff" stroke="#334155" stroke-width="4" stroke-linejoin="round"/><path d="M20 32h24l-2.5 24h-19z" fill="#f59e0b"/><circle cx="28" cy="40" r="2.5" fill="#d97706"/><circle cx="35" cy="48" r="2" fill="#d97706"/><path d="M36 52L42 10h10" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const imgJuice = '<svg width="30" height="30" viewBox="0 0 64 64" style="vertical-align:middle;margin:0 3px"><path d="M18 18h28l-4 40H22z" fill="#fff" stroke="#334155" stroke-width="4"/><path d="M20 32h24l-2.5 24h-19z" fill="#f59e0b"/><path d="M36 52L42 10h10" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/></svg>';
   const winCombos = [
-    {icon: '🥐 🥐 🥐', title: 'ТРИ В РЯД: ВЫПЕЧКА!', prize: 'Скидка 7% на собственную выпечку и кулинарию (после 17:00) и товары «Выгодно сегодня»'},
-    {icon: '🛒 🛒 🛒', title: 'ТРИ В РЯД: МАГАЗИН!', prize: 'Скидка 2% на покупку от 20 BYN в магазине «Родны кут»'},
-    {icon: imgJuice + imgJuice + imgJuice, title: 'ТРИ В РЯД: ОБЩЕПИТ!', prize: 'Компот / морс или булочка в подарок при заказе обеда от 8 BYN в столовой/кафе'},
-    {icon: '🥟 🥟 🥟', title: 'ТРИ В РЯД: СВОЁ ПРОИЗВОДСТВО!', prize: 'Скидка 7% на полуфабрикаты собственного производства'}
+    {icon: '🥐 🥐 🥐', title: 'ТРИ В РЯД: ВЫПЕЧКА!', sub: 'Звание: Главный пекарь дня 👨‍🍳'},
+    {icon: '🛒 🛒 🛒', title: 'ТРИ В РЯД: ПОКУПКИ!', sub: 'Звание: Мастер удачных покупок 🏆'},
+    {icon: imgJuice + imgJuice + imgJuice, title: 'ТРИ В РЯД: НАПИТКИ!', sub: 'Звание: Знаток вкусных обедов 🥤'},
+    {icon: '🥟 🥟 🥟', title: 'ТРИ В РЯД: ВКУСНЯТИНА!', sub: 'Звание: Гурман «Роднага кута» ⭐'}
   ];
   const loseCombos = ['🥐 🛒 ' + imgJuice, '🥟 🥐 🛒', imgJuice + ' 🥟 🥐', '🛒 ' + imgJuice + ' 🥟'];
+
   window._scrWins = window._scrWins || 0;
-  const isWin = (window._scrWins < 2) && (Math.random() < 0.35);
+  const isWin = (window._scrWins < 2) && (Math.random() < 0.4);
   window._scrWins = isWin ? (window._scrWins + 1) : 0;
+
   const btn = document.getElementById('sbtn');
   btn.classList.add('hide');
 
   if (isWin) {
     const pick = winCombos[Math.floor(Math.random() * winCombos.length)];
-    document.getElementById('spText').innerHTML = '<div style="font-size:24px">' + pick.icon + '</div><div style="font-size:13px;color:#1b6b3a;margin-top:4px">' + pick.title + '</div>';
-    btn.innerText = '🎁 Забрать этот бонус';
-    btn.style.background = '#1b6b3a';
-    btn.onclick = () => openWin('Скретч-карта (' + pick.title + ')', pick.prize);
+    document.getElementById('spText').innerHTML = '<div style="font-size:24px">' + pick.icon + '</div><div style="font-size:13px;color:#166534;margin-top:4px">' + pick.title + '</div><div style="font-size:11px;color:#475569;margin-top:2px">' + pick.sub + '</div>';
   } else {
     const miss = loseCombos[Math.floor(Math.random() * loseCombos.length)];
-    document.getElementById('spText').innerHTML = '<div style="font-size:24px">' + miss + '</div><div style="font-size:13px;color:#b91c1c;margin-top:4px">МИМО! Попробуйте ещё раз 😉</div>';
-    btn.innerText = '🔄 Стереть новый билет';
-    btn.style.background = '#d97706';
-    btn.onclick = () => runScr();
+    document.getElementById('spText').innerHTML = '<div style="font-size:24px">' + miss + '</div><div style="font-size:13px;color:#b91c1c;margin-top:4px">НЕТ СОВПАДЕНИЯ 😉</div><div style="font-size:11px;color:#475569;margin-top:2px">Попробуйте стереть ещё одну карту!</div>';
   }
 
   const c = document.getElementById('scv'), x = c.getContext('2d');
@@ -253,47 +718,25 @@ function runScr() {
   x.fillStyle = '#fff';
   x.font = 'bold 15px sans-serif';
   x.fillText('✨ СОТРИ МЕНЯ ПАЛЬЦЕМ ✨', 28, 78);
-  let st = 0;
+  let st = 0, revealed = false;
   function sc(cx, cy) {
+    playTone('scratch');
     const r = c.getBoundingClientRect();
     x.globalCompositeOperation = 'destination-out';
     x.beginPath();
     x.arc((cx - r.left) * (270 / r.width), (cy - r.top) * (145 / r.height), 22, 0, Math.PI * 2);
     x.fill();
-    if (++st > 16) btn.classList.remove('hide');
+    if (++st > 16 && !revealed) {
+      revealed = true;
+      btn.classList.remove('hide');
+      playTone(isWin ? 'win' : 'bad');
+    }
   }
   c.ontouchmove = e => { e.preventDefault(); sc(e.touches[0].clientX, e.touches[0].clientY); };
   c.onmousemove = e => { if (e.buttons) sc(e.clientX, e.clientY); };
 }
-function choosePrize(sc, gname) {
-  show('ch');
-  const d = calcDisc(sc);
-  const opts = [
-    'Скидка ' + d.bake + '% на собственную выпечку и кулинарию (после 17:00) и товары «Выгодно сегодня»',
-    'Скидка ' + d.shop + '% на покупку от 20 BYN в магазине «Родны кут»',
-    'Компот / морс или булочка в подарок при заказе обеда от 8 BYN в столовой/кафе',
-    'Скидка ' + d.bake + '% на полуфабрикаты собственного производства'
-  ];
-  const box = document.getElementById('plist');
-  box.innerHTML = '';
-  opts.forEach(pz => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'pbtn';
-    b.innerText = '🎁 ' + pz;
-    b.onclick = () => openWin(gname, pz);
-    box.appendChild(b);
-  });
-}
 
-document.getElementById('b1').onclick = runArc;
-document.getElementById('b2').onclick = runQuiz;
-document.getElementById('b3').onclick = runScr;
-['m1','m2','m3','m4'].forEach(id => document.getElementById(id).onclick = menu);
-document.getElementById('bsnd').onclick = () => {
-  if (tg && win) tg.sendData(JSON.stringify(win));
-  else alert('Купон ' + win.code + ' готов к отправке в бот!');
-};
+updRecs();
 </script>
 </body>
 </html>
