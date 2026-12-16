@@ -226,7 +226,9 @@ function runScr() {
     {icon: '🥟 🥟 🥟', title: 'ТРИ В РЯД: СВОЁ ПРОИЗВОДСТВО!', prize: 'Скидка 7% на полуфабрикаты собственного производства'}
   ];
   const loseCombos = ['🥐 🛒 ' + imgJuice, '🥟 🥐 🛒', imgJuice + ' 🥟 🥐', '🛒 ' + imgJuice + ' 🥟'];
-  const isWin = Math.random() < 0.65;
+  window._scrWins = window._scrWins || 0;
+  const isWin = (window._scrWins < 2) && (Math.random() < 0.35);
+  window._scrWins = isWin ? (window._scrWins + 1) : 0;
   const btn = document.getElementById('sbtn');
   btn.classList.add('hide');
 
